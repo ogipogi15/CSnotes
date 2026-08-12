@@ -1,0 +1,71 @@
+# Day 1: OSI Model, Encapsulation & Networking Fundamentals
+
+Study notes from watching Harvard CS50 Cybersecurity (Network Security) and completing TryHackMe's *Introductory Networking* & *OSI Model* rooms.
+
+## The 7 Layers of the OSI Model
+
+The OSI model breaks network communication down into 7 layers. 
+
+Mnemonic (Bottom-up, Layer 1 to 7): **P**lease **D**o **N**ot **T**hrow **S**pinach **P**izza **A**way
+
+- **Layer 7 - Application:** Protocols end-user apps interact with directly (HTTP, FTP, DNS, SSH).
+- **Layer 6 - Presentation:** Handles data formatting, encryption/decryption, and compression (SSL/TLS, MIME).
+- **Layer 5 - Session:** Opens, maintains, and closes communication sessions between hosts.
+- **Layer 4 - Transport:** Chooses protocol (TCP vs UDP) and splits data into segments/datagrams.
+- **Layer 3 - Network:** Logical addressing (IP addresses) and routing across different networks.
+- **Layer 2 - Data Link:** Physical addressing (MAC addresses) and framing for local network hops.
+- **Layer 1 - Physical:** Hardware cables, electrical pulses, and raw binary bits (0s and 1s).
+
+## TCP vs. UDP Quick Comparison
+
+- **TCP (Transmission Control Protocol):** Connection-oriented (uses a 3-way handshake: `SYN` ➔ `SYN-ACK` ➔ `ACK`). Guarantees packet order and delivery, but adds latency. Used for HTTP web traffic, file transfers, and SSH.
+- **UDP (User Datagram Protocol):** Connectionless ("fire and forget"). Very fast with minimal overhead, but doesn't guarantee delivery or order. Used for live streaming, DNS queries, and online games.
+
+## Data Units & Encapsulation
+
+As data moves down the stack, each layer wraps it with new headers (Encapsulation):
+- **Layer 4 Data Unit:** Segments (TCP) or Datagrams (UDP)
+- **Layer 3 Data Unit:** Packets
+- **Layer 2 Data Unit:** Frames
+- **Layer 1 Data Unit:** Bits (1s and 0s)
+
+## Commands Tested Today
+
+```bash
+# View network interface details and IP configuration (Linux)
+ip addr
+
+# Test basic connectivity to an IP address
+ping -c 4 8.8.8.8
+
+# Trace the router hops between my machine and a domain
+traceroute google.com
+
+# Day 2: Packet Basics, Wireshark & Key Ports
+
+Study notes from working through TryHackMe (Packets & Frames / Wireshark Basics) and Professor Messer's Network+ videos.
+
+## Ports to Commit to Memory
+
+- **22 - SSH:** Encrypted shell access. (Always heavily targeted by brute-force bots).
+- **53 - DNS:** Translates domains to IPs. Operates on UDP by default.
+- **80 / 443 - HTTP / HTTPS:** Plaintext vs TLS-encrypted web traffic.
+- **3389 - RDP:** Windows Remote Desktop. (Number one port ransomware attackers scan for).
+
+## Useful Wireshark Display Filters
+
+Cheat sheet of filters I actually used in the lab today:
+
+```wireshark
+# Basic protocol filters
+dns
+http
+
+# Isolate traffic to/from a specific target IP
+ip.addr == 192.168.1.50
+
+# Find failed DNS requests (potential malware DGA or domain typos)
+dns.flags.rcode != 0
+
+# Look for HTTP POST traffic (login attempts / form data)
+http.request.method == "POST"
